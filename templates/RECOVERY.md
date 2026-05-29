@@ -24,7 +24,7 @@ human or a half-recovered agent who needs the one-line check and restart command
 | mnemodyne | health endpoint OK; recall/save works | `curl MNEMODYNE_URL/health` | restart service on VPS | Verify backups before risky repair. |
 | mnemodyne backup | latest encrypted dump exists and restore drill passes | list S3 bucket / inspect backup log | run backup script manually | A backup not restored is a hope. |
 | summariser crons | expected weekly/monthly/yearly entries exist | inspect journal files | run summariser manually | Never invent missing source entries. |
-| capsule check | fired capsules move to ready-to-surface | run capsule-check in dry/simple mode | run script manually | It should not message the human directly. |
+| capsule check | triggered capsules append to ready-to-surface and move `sealed/ → fired/` | run capsule-check in dry/simple mode | run script manually | It should not message the human directly or mark capsules surfaced. |
 
 ## Selftest
 

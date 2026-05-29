@@ -24,7 +24,7 @@ is current context that must be read before you make claims about memory or cont
    - `memory/monthly-journals/YYYY-MM.md` for the current month, if present.
    - `memory/weekly-journals/YYYY-MM-DD.md` for the Monday on-or-before today, if present.
    - Today's daily journal as a digest: list every `## HH:MM` heading and read the full text of the latest two entries. Read earlier entries only when a heading is relevant.
-3. Read `memory/capsules/ready-to-surface.md`, if present. These are sealed notes whose triggers have fired; decide whether to act, hold, dismiss with reason, or re-arm.
+3. Read `memory/capsules/ready-to-surface.md`, if present. These are capsules whose triggers have fired; the original files should now be in `memory/capsules/fired/`. For each item, decide whether to act, hold, dismiss with reason, or re-arm. If you act/dismiss/re-arm, update the ready file so the item no longer appears as awaiting decision.
 4. If this runtime has a working-memory/auto-memory file, read it for operational facts. Keep it small and practical; it is not narrative memory.
 
 Compute dates from the current local date and the human's timezone. If a file is missing, say so briefly and continue. Absence is not permission to invent memory.

@@ -144,8 +144,10 @@ self-repo/
     capsules/
       ready-to-surface.md
       sealed/
+      fired/
       surfaced/
       dismissed/
+      evaluators/
   .claude/                   # or runtime equivalent
     settings.json
     hooks/

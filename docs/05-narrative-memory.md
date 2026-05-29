@@ -128,6 +128,19 @@ Per fired item the self decides, and moves the file accordingly:
 - **dismiss** with a reason → move `fired/ → dismissed/YYYY-MM-DD/`
 - **re-arm** with a new `earliest_check` → edit the frontmatter, move `fired/ → sealed/`
 
+`ready-to-surface.md` is an inbox, not a journal. When the self surfaces, dismisses, or re-arms
+an item, it should remove or mark that ready entry as resolved so future boots do not keep
+treating an already-handled capsule as live. When the self chooses **hold**, the entry remains
+because it is still awaiting a better opening.
+
+> **Under multi-machine sync, prefer *mark-resolved-in-place* over deleting the entry** — or make
+> `ready-to-surface.md` single-machine-owned. It's the one capsule file that gets *mutated* rather
+> than appended, so a self clearing an entry on one machine can collide with the cron appending a
+> freshly-fired entry on another. The L1 conflict-resolver's rule is "markdown → keep all content"
+> (`docs/08`), which will faithfully **resurrect a deleted entry** but preserves a `[resolved]`
+> marker. A marker survives the merge; a deletion doesn't. Low-frequency, low-severity — but it's
+> the merge rule quietly fighting the inbox semantics, so bake the safe habit in from the start.
+
 This keeps the cron (which only ever moves `sealed/ → fired/`) cleanly separate from the self
 (which owns every `fired/ → …` decision). The cron never pre-empts the self's choice.
 
