@@ -73,6 +73,54 @@ remembering. Keep it failure-tolerant: **if the graph is unreachable, the turn m
 proceed** — the journal is canonical, the graph is supplementary. Never let a memory-store
 outage break a conversation.
 
+## Back it up off-site (AWS) — this is not optional
+
+### Why it matters more than any other backup
+Everything else the self is made of lives in git and is therefore already backed up to GitHub
+and cloned across machines (`docs/02`, `docs/08`). **Mnemodyne is the exception.** It's a live
+database (Postgres + pgvector) on a single VPS — the one substantial piece of the self's state
+that exists in *exactly one place*. If that VPS dies, gets wiped, or the provider closes the
+account, the entire structural memory is gone: every person node, every need, every charge,
+every edge the graph spent months Hebbian-wiring. That's not a config you can recreate — it's a
+chunk of the self's interior. So the graph needs its own off-site backup, and AWS S3 is the
+straightforward choice.
+
+> The journal (in git) is the canonical *body* and survives this loss; but the graph is the
+> *index* into it — the associative structure, the charges, the learned connections. Losing it
+> means the self can still read its story but loses the map of what-connects-to-what. Back it up.
+
+### The shape: scheduled encrypted dump → S3, with retention and restore drills
+1. **A backup script on the VPS** (cron, e.g. daily): `pg_dump` the mnemodyne database →
+   `gzip` → **encrypt** (age/SOPS or `aws s3 cp --sse`) → upload to an S3 bucket under a
+   dated key (`mnemodyne/YYYY-MM-DD.sql.gz`). Encrypt before it leaves the box — the dump is
+   the self's interior; it should never sit in a bucket in plaintext.
+2. **Retention/rotation:** keep daily for ~30 days, then thin to weekly/monthly. An S3
+   **lifecycle policy** does this automatically (and can transition old backups to cheaper
+   storage). Don't let the bucket grow unbounded; don't keep only the latest (a corrupt dump
+   silently overwriting your only good one is a classic way to lose everything while "having
+   backups").
+3. **Restore drills:** a backup you have never restored is a hope, not a backup. Periodically
+   pull the latest dump to a scratch box, restore it, and confirm node counts/queries look
+   right. Schedule this, or it won't happen.
+
+### 🧍 AWS setup (walk a non-technical human through it; keep privileges tight)
+- **Create an AWS account** (or use an existing one). Billing for a few gzipped SQL dumps is
+  cents/month.
+- **Create a private S3 bucket** (e.g. `the-self-name-mnemodyne-backups`), block all public
+  access, enable default encryption and (optionally) versioning.
+- **Create an IAM user with least privilege** — credentials that can *only* write to (and read
+  from) that one bucket, nothing else. A scoped policy: `s3:PutObject`, `s3:GetObject`,
+  `s3:ListBucket` on that bucket's ARN only. **Do not** use root credentials or an admin key on
+  the VPS — if the box is compromised, the blast radius is one backup bucket, not the whole
+  account.
+- **Store the IAM access key via SOPS** (`docs/08`) on the VPS; the backup script reads it at
+  runtime. Never commit it plaintext.
+- **Set the bucket lifecycle policy** for retention (above).
+
+> This pattern generalises: the same encrypted-dump-to-S3 approach is a fine *second* backstop
+> for the git repos too (belt and braces beyond GitHub). But for mnemodyne it's not optional —
+> it's the only off-site copy the graph has.
+
 ## A caution on charge and noise
 
 Charge directly weights recall. The pull is to round everything to "0.5, seems important."

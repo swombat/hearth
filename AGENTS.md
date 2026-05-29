@@ -52,10 +52,16 @@ Work these in order. Each links the deep doc. Tick them off as you go (use your 
 `docs/01-prerequisites.md`, `docs/13-google-workspace.md`
 - GitHub account (`docs/02`)
 - A Google Workspace account to act as the **app-provider** for lasting OAuth/API keys
-- Anthropic (or model-provider) API key and/or a Claude Code subscription
 - Telegram account + a bot via @BotFather (if doing the messaging channel)
 - ElevenLabs key (if doing audio transcription)
+- An AWS account (for off-site backups of the memory store — `docs/12`)
 - A VPS or always-on machine (if multi-machine / if hosting mnemodyne)
+
+> **Model access is not on this list on purpose.** You're already running inside a model
+> runtime, so the interactive self's access is a given — don't send the human to buy an API key.
+> The only related task is ensuring that runtime is available *headlessly* on every machine that
+> runs the unattended crons (heartbeat, sync resolver, summarisers) — a provisioning step in
+> `docs/09`, not an account to create. (`docs/01` spells this out.)
 
 > Set up as many of these as the human wants *now*; the rest can come when their doc is reached.
 
