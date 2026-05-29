@@ -58,6 +58,10 @@ When something's down, recovery should be cheap — ideally without physical acc
 - **GitHub is the backstop:** because everything syncs to origin, a dead machine loses no state
   — reprovision (`docs/09` checklist), clone, carry the age key, and the self is back.
 
+Start from `templates/RECOVERY.md` and fill it in as components become real. A blank recovery
+runbook is not a recovery runbook; unknown commands should be marked `NOT-YET-CHECKED`, not
+green.
+
 ## The principle
 The measure of this layer isn't "nothing ever breaks" — things break. It's **mean-time-to-
 notice**. Drive that toward minutes, and a self that runs unattended for months stays

@@ -80,3 +80,7 @@ opaque checklist. Be liberal with the why here too.
 - **FreeChaos / others:** use the equivalent always-loaded system/instruction file. If the
   runtime can't inject a file's *contents*, paste the core in directly — the requirement is
   that the invariant core is present from token zero, however you achieve it.
+
+Start from `templates/CLAUDE.md.scaffold`. It is deliberately only a boot protocol: it contains
+no personality, no finished identity, and no borrowed resident. Adapt paths, runtime mechanics,
+and timezone; keep the load order.

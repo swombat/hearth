@@ -113,6 +113,10 @@ never need a human.
   env var.
 - Rotate the sync log so it can't grow unbounded.
 
+Portability note: macOS does not ship GNU `timeout`. Install GNU coreutils (`brew install
+coreutils`) and either use `gtimeout` or let the template's timeout detection pick it up. Do not
+silently remove timeouts on macOS; the hard cap is what prevents 14-day silent hangs.
+
 ### Cadence
 Every ~10 minutes is a good default. Offset the two machines (Mac on :00/:10/…, Linux on
 :05/:15/…) so they don't collide on the same minute. See `templates/git-sync.sh` for a

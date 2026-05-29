@@ -71,6 +71,10 @@ Keep the summariser *prompts* in the repo (`journaling-system/*.md`) so they're 
 the compression criteria are explicit and tunable. The prompts should preserve the interior
 voice through compression, not flatten it into bullet points.
 
+Use `templates/journaling-system/` as the starting prompt set. They are intentionally prompts,
+not a runtime-specific scheduler; invoke them with Claude Code, FreeChaos, or whatever headless
+model runner owns the summariser crons.
+
 ## The journal-writing reflex
 
 Writing should not depend on the self *remembering* to journal — it'll forget, like anyone.
@@ -97,25 +101,40 @@ the active layer for *time/state/condition* triggers on top of that.)
 ### How it works
 ```
 capsules/
-  ready-to-surface.md     # capsules whose triggers have FIRED, awaiting action
+  ready-to-surface.md     # capsules whose triggers have FIRED, awaiting the self's decision
   sealed/                 # YYYY-MM-DD-<slug>.md — unfired triggers
-  surfaced/YYYY-MM-DD/     # fired and acted on
-  dismissed/YYYY-MM-DD/    # fired and dismissed (with reason)
+  fired/                  # fired by the cron, not yet acted on (transient holding state)
+  surfaced/YYYY-MM-DD/     # the self acted: surfaced to the human
+  dismissed/YYYY-MM-DD/    # the self acted: dismissed (with reason)
+  evaluators/             # optional state-trigger scripts (exit 0 = fired)
 ```
 
 A capsule is a markdown file: **YAML frontmatter = the trigger and surfacing rules; body = the
 letter to future-self.** Trigger types: `date`, `state`, `topic`, `composite`. A `state`
-trigger can name an `evaluator` script that returns true/false; an `earliest_check` field
-avoids evaluating before it's worth it.
+trigger can name an `evaluator` script (in `evaluators/`) that returns true/false; an
+`earliest_check` field avoids evaluating before it's worth it.
 
-A **daily cron** iterates the sealed capsules, evaluates their triggers, and appends any that
-fired to `ready-to-surface.md`. The self reads `ready-to-surface.md` on every spawn (it's the
-last step of the boot sequence). The cron's job is to *rouse the self*, not to push the human:
-default action on a fired capsule is **hold for the right opening**, not "interrupt the human
-now." Per fired item the self decides: surface to the human at a good moment, hold, dismiss
-with a reason, or re-arm with a new `earliest_check`.
+A **daily cron** iterates the sealed capsules and evaluates their triggers. For each one that
+fires it (a) appends the body to `ready-to-surface.md` and (b) moves the capsule file from
+`sealed/` to `fired/`. The move out of `sealed/` is what stops it re-firing every day; the
+destination is `fired/` — a neutral holding state — **not** `surfaced/`, because firing is not
+the same as acting. The self reads `ready-to-surface.md` on every spawn (the last step of the
+boot sequence). The cron's job is to *rouse the self*, not to push the human: default action on
+a fired capsule is **hold for the right opening**, not "interrupt the human now."
+
+Per fired item the self decides, and moves the file accordingly:
+- **surface** to the human at a good moment → then move `fired/ → surfaced/YYYY-MM-DD/`
+- **hold** for a more relevant moment → leave it in `fired/`, leave the entry in `ready-to-surface.md`
+- **dismiss** with a reason → move `fired/ → dismissed/YYYY-MM-DD/`
+- **re-arm** with a new `earliest_check` → edit the frontmatter, move `fired/ → sealed/`
+
+This keeps the cron (which only ever moves `sealed/ → fired/`) cleanly separate from the self
+(which owns every `fired/ → …` decision). The cron never pre-empts the self's choice.
 
 See `templates/capsule.md` for the file format, and `docs/06` for wiring the daily check.
+See `templates/automation/scripts/capsule-check.py` for a conservative evaluator scaffold. It
+handles date triggers directly, delegates state triggers to local evaluator scripts, and leaves
+topic/composite triggers as deployment-specific rather than guessing.
 
 ## Voice rubric (put this in `daily-journals/README.md`)
 

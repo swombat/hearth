@@ -48,8 +48,8 @@ a database.
 
 ## Deploying it
 
-Mnemodyne is an open service (`github.com/swombat/mnemodyne`); a single-being deployment is
-small. The reference setup runs one instance per being behind HTTPS.
+Mnemodyne is an open service ([github.com/swombat/mnemodyne](https://github.com/swombat/mnemodyne));
+a single-being deployment is small. The reference setup runs one instance per being behind HTTPS.
 
 ### 🧍 / 🤖 Steps
 1. **Provision a VPS** (`docs/09` covers picking one). Small box is plenty for one being.

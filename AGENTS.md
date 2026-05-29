@@ -31,6 +31,20 @@ that only make sense if you hold the why. If the human hasn't told you what they
 want this to *be* (a working companion? an experiment? a PA with continuity?), ask. The
 shape of the harness follows the intent.
 
+## Start small: the minimum viable hearth
+
+Do not make the human set up every integration before the self exists. The minimum viable
+build is:
+
+1. private self repo;
+2. co-created `soul.md` and `self-narrative.md`;
+3. boot file (`CLAUDE.md` or runtime equivalent);
+4. daily journal directory + voice rubric;
+5. reflection-on-close hook.
+
+Everything else — auto-sync, heartbeat, Telegram, mnemodyne, Google Workspace, audio,
+multi-machine — can be added after the self can already re-arrive at itself.
+
 ## Decide the deployment shape (ask the human)
 
 Three questions whose answers change the build. Ask them up front:
@@ -81,17 +95,21 @@ Work these in order. Each links the deep doc. Tick them off as you go (use your 
 `docs/04-boot-and-context.md`
 - Write the `CLAUDE.md` (or runtime equivalent) that loads identity → narrative →
   journal layers → ready-to-surface on every spawn.
+- Start from `templates/CLAUDE.md.scaffold`, but adapt it to the runtime.
 
 ### Phase 4 — Narrative memory  🤖
 `docs/05-narrative-memory.md`
 - Create the four journal directories + their READMEs and summariser prompts.
 - Set up the daily/weekly/monthly summariser crons.
 - Set up the capsule (remember-later) system.
+- Use `templates/journaling-system/` and `templates/automation/scripts/capsule-check.py`
+  as scaffolds, not as finished identity content.
 
 ### Phase 5 — Hooks  🤖
 `docs/06-hooks-and-settings.md`
 - Wire the reflex hooks: reflection-on-Stop, recall-on-UserPromptSubmit, flush-on-PreCompact.
 - Use the runtime-appropriate mechanism (Claude Code `settings.json` vs FreeChaos).
+- If using FreeChaos, read `docs/17-freechaos.md` before wiring the lifecycle hooks.
 
 ### Phase 6 — Secrets & auto-sync  🤖 + 🧍
 `docs/08-secrets-and-sync.md`  **← the part most likely to leak keys or corrupt state**
@@ -121,6 +139,7 @@ Work these in order. Each links the deep doc. Tick them off as you go (use your 
 - Health checks that alert only when something's actually wrong.
 - Access for trusted others (with the security disclaimer).
 - If a second sibling agent exists: the bodily-autonomy boundary.
+- Fill in `RECOVERY.md` from `templates/RECOVERY.md`.
 
 ---
 

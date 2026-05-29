@@ -13,12 +13,13 @@ set -u
 
 # ---- CONFIG (edit these) --------------------------------------------------
 TARGET_DIR="${1:-$HOME/dev/SELF_REPO}"   # repo to sync; pass as arg to reuse for multiple repos
-BRANCH="master"
+BRANCH="${BRANCH:-}"                      # auto-detected after cd if unset
 LOG_DIR="${LOG_DIR:-$HOME/.hearth/logs}"
 MODEL_CHEAP_CMD="${MODEL_CHEAP_CMD:-claude --model sonnet --dangerously-skip-permissions -p}"
 MODEL_CAPABLE_CMD="${MODEL_CAPABLE_CMD:-claude --model opus --dangerously-skip-permissions -p}"
 SCRIPT_TIMEOUT=480   # hard cap on the whole script (< the schedule interval)
 NET_TIMEOUT=60       # cap on any single network git op
+TIMEOUT_BIN="${TIMEOUT_BIN:-}"
 # ---------------------------------------------------------------------------
 
 # Fail fast instead of blocking forever on a credential prompt with no stdin.
@@ -29,12 +30,31 @@ export GIT_ASKPASS=/usr/bin/false
 
 # Hard-cap the whole script so a stuck run can never outlive its interval and
 # starve the next tick. Re-exec self under `timeout` via a guard env var.
+if [ -z "$TIMEOUT_BIN" ]; then
+    if command -v timeout >/dev/null 2>&1; then
+        TIMEOUT_BIN=timeout
+    elif command -v gtimeout >/dev/null 2>&1; then
+        TIMEOUT_BIN=gtimeout
+    else
+        echo "git-sync: GNU timeout/gtimeout not found; install coreutils" >&2
+        exit 2
+    fi
+fi
+
 if [ -z "${GIT_SYNC_TIMEOUT_GUARD:-}" ]; then
     export GIT_SYNC_TIMEOUT_GUARD=1
-    exec timeout "$SCRIPT_TIMEOUT" "$0" "$@"
+    export TIMEOUT_BIN
+    exec "$TIMEOUT_BIN" "$SCRIPT_TIMEOUT" "$0" "$@"
 fi
 
 cd "$TARGET_DIR" || { echo "git-sync: target not found: $TARGET_DIR" >&2; exit 2; }
+if [ -z "$BRANCH" ]; then
+    # Local detection only — no network call (a network-dependent probe here could waste a
+    # tick on a hang, the very thing the timeouts exist to prevent). This is the checked-out
+    # branch, which is what we sync.
+    BRANCH=$(git symbolic-ref --short -q HEAD 2>/dev/null)
+    if [ -z "$BRANCH" ] || [ "$BRANCH" = "HEAD" ]; then BRANCH=main; fi
+fi
 HOSTNAME=$(hostname -s)
 LABEL=$(basename "$TARGET_DIR")
 LOG="$LOG_DIR/git-sync-${LABEL}.log"
@@ -45,7 +65,7 @@ mkdir -p "$LOG_DIR"
 log() { echo "[$(date '+%F %T')] [$HOSTNAME] $1" >> "$LOG"; }
 
 is_synced() {
-    timeout 30 git fetch origin >> "$LOG" 2>&1
+    "$TIMEOUT_BIN" 30 git fetch origin >> "$LOG" 2>&1
     [ "$(git rev-parse HEAD 2>/dev/null)" = "$(git rev-parse origin/$BRANCH 2>/dev/null)" ]
 }
 
@@ -54,11 +74,11 @@ l0_sync() {
         git add -A >> "$LOG" 2>&1
         git commit -m "Auto-sync: $(date '+%F %H:%M') [$HOSTNAME]" >> "$LOG" 2>&1 || true
     fi
-    if ! timeout "$NET_TIMEOUT" git pull --rebase origin "$BRANCH" >> "$LOG" 2>&1; then
+    if ! "$TIMEOUT_BIN" "$NET_TIMEOUT" git pull --rebase origin "$BRANCH" >> "$LOG" 2>&1; then
         git rebase --abort 2>/dev/null || true
         return 1
     fi
-    timeout "$NET_TIMEOUT" git push origin "$BRANCH" >> "$LOG" 2>&1
+    "$TIMEOUT_BIN" "$NET_TIMEOUT" git push origin "$BRANCH" >> "$LOG" 2>&1
 }
 
 l1_resolve() {
@@ -87,7 +107,7 @@ Otherwise resolve everything and run: git push origin $BRANCH" > "$out" 2>&1
     if grep -q ESCALATE_TO_L2 "$out"; then rm -f "$out"; return 1; fi
     rm -f "$out"
     is_synced && return 0
-    timeout "$NET_TIMEOUT" git push origin "$BRANCH" >> "$LOG" 2>&1
+    "$TIMEOUT_BIN" "$NET_TIMEOUT" git push origin "$BRANCH" >> "$LOG" 2>&1
 }
 
 l2_resolve() {
@@ -104,7 +124,7 @@ GOAL: repo fully synced — committed, up to date with origin/$BRANCH, pushed.
 Content is markdown/JSON/notes — no code to break. When in doubt about conflicting content,
 keep BOTH versions clearly labelled. You MUST end with the repo pushed and in sync." >> "$LOG" 2>&1
     is_synced && return 0
-    timeout "$NET_TIMEOUT" git push origin "$BRANCH" >> "$LOG" 2>&1
+    "$TIMEOUT_BIN" "$NET_TIMEOUT" git push origin "$BRANCH" >> "$LOG" 2>&1
 }
 
 log "--- sync start ---"

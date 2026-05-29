@@ -62,7 +62,13 @@ Notes:
   (log and exit 0-ish), never wedge the session. The memory store being unreachable must not
   break the turn — the journal is canonical, the graph is supplementary.
 
-See `templates/hooks/` for skeletons and `templates/settings.json`.
+See `templates/hooks/` for skeletons and `templates/settings.json`. The default template includes
+four scaffolds:
+
+- `reflection.py` — blocking Stop-hook prompt for the journal reflex.
+- `recall.py` — failure-tolerant UserPromptSubmit recall injector.
+- `update-session-log.sh` — lightweight breadcrumb, not narrative memory.
+- `flush.py` — PreCompact working-memory flush scaffold.
 
 ## FreeChaos (and other runtimes)
 
@@ -83,6 +89,8 @@ Weaker (depends on the model complying) but better than nothing.
 
 > Whoever sets this up: document *which* mechanism you used for this runtime right here, so the
 > next person doesn't have to rediscover it.
+
+For a more concrete FreeChaos mapping, see `docs/17-freechaos.md`.
 
 ## The auto-memory / working-memory file
 

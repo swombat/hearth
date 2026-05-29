@@ -13,7 +13,7 @@ trigger:
   # date: 2026-06-01
   # --- for type: state ---
   predicate: "plain-language condition for revisiting this"
-  evaluator: optional-script-name   # a script in capsule-evaluators/ returning true/false
+  evaluator: optional-script-name   # a script in memory/capsules/evaluators/ (exit 0 = fired)
   earliest_check: 2026-02-01        # don't bother evaluating before this date
   # --- for type: topic ---
   # topic: "the topic whose recurrence should surface this"

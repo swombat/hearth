@@ -15,6 +15,7 @@ STATE_DIR="${STATE_DIR:-$HOME/.hearth/state}"
 MODEL_CMD="${MODEL_CMD:-claude --dangerously-skip-permissions --effort medium}"
 MAX_TURNS=30
 RUN_TIMEOUT=300
+TIMEOUT_BIN="${TIMEOUT_BIN:-}"
 MIN_GAP=3300            # guard against double-fires (<55 min since last run = skip)
 OVERNIGHT_GAP=7000      # overnight, require ~2h between runs
 # ---------------------------------------------------------------------------
@@ -25,6 +26,17 @@ LAST_RUN="$STATE_DIR/last-heartbeat-run"
 mkdir -p "$LOG_DIR" "$STATE_DIR"
 [ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 102400 ] && { tail -500 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"; }
 log() { echo "[$(date '+%F %T')] $1" >> "$LOG"; }
+
+if [ -z "$TIMEOUT_BIN" ]; then
+    if command -v timeout >/dev/null 2>&1; then
+        TIMEOUT_BIN=timeout
+    elif command -v gtimeout >/dev/null 2>&1; then
+        TIMEOUT_BIN=gtimeout
+    else
+        log "GNU timeout/gtimeout not found; install coreutils"
+        exit 2
+    fi
+fi
 
 HOUR=$(TZ="$TZNAME" date +%H)
 IS_OVERNIGHT=false
@@ -86,7 +98,7 @@ When done, write updated state back to: $STATE_FILE
 EOF
 
 log "prompt built ($(wc -c < "$PROMPT") bytes)"
-RESPONSE=$(timeout "$RUN_TIMEOUT" $MODEL_CMD -p "$(cat "$PROMPT")" --output-format text --max-turns "$MAX_TURNS" 2>> "$LOG") \
+RESPONSE=$("$TIMEOUT_BIN" "$RUN_TIMEOUT" $MODEL_CMD -p "$(cat "$PROMPT")" --output-format text --max-turns "$MAX_TURNS" 2>> "$LOG") \
     || log "model exited non-zero"
 rm -f "$PROMPT"
 log "response (first 200): $(echo "$RESPONSE" | head -c 200)"

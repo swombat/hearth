@@ -66,6 +66,8 @@ reference `git-sync.sh` already handles being called from either (`templates/git
 ## Provisioning the second box (checklist)
 - git + the model CLI, **authenticated** (the sync resolver and heartbeat invoke the model
   here too — `docs/08`).
+- GNU coreutils on macOS if using the shell templates (`brew install coreutils`) so `gtimeout`
+  is available for hard-capping unattended jobs.
 - `sops` + `age`, and the age private key carried over by hand (`docs/08`).
 - Clone both repos; confirm a `sops -d` test decrypts.
 - Install the schedulers for the jobs this box owns.
