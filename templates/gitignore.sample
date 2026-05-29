@@ -1,0 +1,24 @@
+# .gitignore for the self repo. See docs/08.
+# Rule of thumb: secrets are SOPS-encrypted-in-repo (so they sync); only machine-local or
+# derived/scratch state is gitignored. When unsure, prefer encrypting over ignoring.
+
+# Never commit plaintext secrets or the age private key
+*.plaintext
+keys.txt
+.config/sops/age/keys.txt
+
+# Machine-local / runtime state that should NOT travel between machines
+*.local
+*.local.json
+.agent-harness/logs/
+.agent-harness/state/last-*
+
+# Decrypted-at-runtime artifacts (the encrypted versions ARE committed)
+secrets/*.dec
+secrets/decrypted/
+
+# Caches / scratch
+__pycache__/
+*.pyc
+.DS_Store
+*.tmp

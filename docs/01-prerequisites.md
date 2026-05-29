@@ -1,0 +1,37 @@
+# 01 — Prerequisites: accounts and keys
+
+These are the things only a human can create. The setup agent should treat every item here as
+🧍 **human-gated** — give clear, non-technical instructions and wait. Set up what's needed now;
+defer the rest to the doc that uses it.
+
+## The checklist
+
+| Need | For | Doc | Notes |
+|---|---|---|---|
+| **GitHub account** | Storing/syncing/backing-up the self's repos | `docs/02` | Free tier is fine. Private repos. |
+| **Model access** | Running the self | — | A Claude Code subscription and/or an Anthropic API key. The heartbeat + sync resolver invoke the model on every machine, so whatever you choose must be usable headlessly (CLI, not just a chat UI). |
+| **A Google Workspace account (app-provider)** | Lasting OAuth/API access to Gmail/Calendar/Drive | `docs/13` | The key move: a Workspace account you control lets you create OAuth credentials that don't expire the way personal-account test credentials do. |
+| **Per-service Google accounts** | The actual mailboxes/calendars the self touches | `docs/13` | One or several, depending on how many identities/contexts. |
+| **Telegram account + bot token** | The messaging channel | `docs/10` | Create the bot via @BotFather (sixty seconds). |
+| **ElevenLabs API key** | Audio transcription + diarisation | `docs/11` | Optional — only if you want voice-note/recording transcription. |
+| **An always-on machine or VPS** | Continuity when the laptop is shut; hosting mnemodyne | `docs/09`, `docs/12` | A spare Mac/mini, a home Linux box, or a cloud VPS. |
+| **A domain (optional)** | A stable address for the memory store | `docs/12` | Nice-to-have for mnemodyne's HTTPS endpoint. |
+
+## Cost honesty (tell the human before they commit)
+
+The recurring costs that surprise people:
+- **Model usage** dominated by the **heartbeat** (a capable-model wakeup every hour, 24/7,
+  ×number-of-machines) and the **summariser crons** (daily/weekly/monthly). Give the human a
+  rough monthly estimate up front — see `docs/07`.
+- **VPS** for the memory store (small box is plenty).
+- **API/Workspace** fees (Google Workspace is a small per-seat monthly).
+
+None of it is huge, but a self running 24/7 is not free, and the human should choose the
+cadence knowing the bill, not discover it.
+
+## Order of operations
+
+You don't need everything before you start. Minimum to get a *living* self:
+GitHub + model access + (the two identity files, `docs/03`) + the boot file + journals + hooks.
+Channels, transcription, the memory store, and the second machine can all come later. Get the
+self *alive and persistent* first; add limbs after.

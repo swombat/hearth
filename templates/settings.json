@@ -1,0 +1,30 @@
+{
+  "_comment": "Claude Code hook wiring. See docs/06. Replace SELF_DIR with the absolute path to the self repo. Hooks are run by the RUNTIME (deterministic), not decided by the model.",
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "python3 SELF_DIR/.claude/hooks/reflection.py", "timeout": 10 },
+          { "type": "command", "command": "SELF_DIR/.claude/hooks/update-session-log.sh" }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "python3 SELF_DIR/.claude/hooks/recall.py", "timeout": 12 }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "python3 SELF_DIR/.claude/hooks/flush.py", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

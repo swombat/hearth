@@ -1,0 +1,15 @@
+# Linux systemd USER service for the auto-sync cron. See docs/08, docs/09.
+# Install:  cp git-sync.{service,timer} ~/.config/systemd/user/
+#           systemctl --user daemon-reload
+#           systemctl --user enable --now git-sync.timer
+# Replace ALL paths.
+
+[Unit]
+Description=Agent self repo auto-sync (three-tier resolver)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /ABSOLUTE/PATH/TO/git-sync.sh /ABSOLUTE/PATH/TO/SELF_REPO
+# Belt-and-braces: the script self-caps too, but cap here as well.
+TimeoutStartSec=480

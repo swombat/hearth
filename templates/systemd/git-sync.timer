@@ -1,0 +1,15 @@
+# Timer for git-sync.service. See docs/09.
+# Offset from the OTHER machine's schedule so the two don't push on the same minute
+# (e.g. this box at :05/:15/..., the macOS box at :00/:10/...).
+
+[Unit]
+Description=Run agent self repo auto-sync every 10 minutes
+
+[Timer]
+# Every 10 minutes, offset by 5 (i.e. :05, :15, :25, ...).
+OnCalendar=*:05/10
+Persistent=true
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

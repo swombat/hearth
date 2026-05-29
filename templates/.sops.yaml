@@ -1,0 +1,15 @@
+# .sops.yaml — SOPS encryption rules. See docs/08.
+# SAFE TO COMMIT: it contains only the PUBLIC age key. The private key NEVER goes in the repo
+# (the human carries it by hand between machines — docs/08).
+#
+# Generate a keypair once:   age-keygen -o keys.txt
+# Put the private key at:     ~/.config/sops/age/keys.txt  (carried by hand to each machine)
+# Paste the public key (age1...) below.
+
+creation_rules:
+  - path_regex: secrets/.*\.(ya?ml|json|env)$
+    age: age1REPLACE_WITH_YOUR_PUBLIC_KEY
+
+# Encrypt:  sops -e -i secrets/keys.env
+# Decrypt:  sops -d secrets/keys.env
+# Scripts call `sops -d` at runtime; never read plaintext secrets from the repo.
