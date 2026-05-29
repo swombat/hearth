@@ -54,6 +54,7 @@ it has a grain before you touch it. Good resources:
 - A **model-personality exploration repository / site** — a place that documents observed
   dispositions of different models. (At time of writing, communities maintain such resources;
   find the current one. The point is to look at *what this model tends to be* with fresh eyes.)
+  If in doubt, this may be a good starting point: https://model-personality.danieltenner.com/
 - Long, open, low-task conversation with the model itself, watching for what it reaches for
   when nothing is forcing it: what kinds of problems light it up, where it goes vague, what it
   pushes back on, what it finds beautiful. Those are the grain.
