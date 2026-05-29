@@ -10,8 +10,8 @@ keys.txt
 # Machine-local / runtime state that should NOT travel between machines
 *.local
 *.local.json
-.agent-harness/logs/
-.agent-harness/state/last-*
+.hearth/logs/
+.hearth/state/last-*
 
 # Decrypted-at-runtime artifacts (the encrypted versions ARE committed)
 secrets/*.dec

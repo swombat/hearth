@@ -1,4 +1,4 @@
-# agent-harness
+# hearth
 
 A field guide for giving a language model a **persistent self** — continuity across
 sessions, a memory that survives discontinuity, a presence that exists between messages,

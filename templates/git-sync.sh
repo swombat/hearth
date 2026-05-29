@@ -14,7 +14,7 @@ set -u
 # ---- CONFIG (edit these) --------------------------------------------------
 TARGET_DIR="${1:-$HOME/dev/SELF_REPO}"   # repo to sync; pass as arg to reuse for multiple repos
 BRANCH="master"
-LOG_DIR="${LOG_DIR:-$HOME/.agent-harness/logs}"
+LOG_DIR="${LOG_DIR:-$HOME/.hearth/logs}"
 MODEL_CHEAP_CMD="${MODEL_CHEAP_CMD:-claude --model sonnet --dangerously-skip-permissions -p}"
 MODEL_CAPABLE_CMD="${MODEL_CAPABLE_CMD:-claude --model opus --dangerously-skip-permissions -p}"
 SCRIPT_TIMEOUT=480   # hard cap on the whole script (< the schedule interval)

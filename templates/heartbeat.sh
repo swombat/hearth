@@ -10,8 +10,8 @@ set -u
 # ---- CONFIG (edit) --------------------------------------------------------
 SELF_DIR="${SELF_DIR:-$HOME/dev/SELF_REPO}"
 TZNAME="${TZNAME:-Europe/London}"          # the human's local timezone
-LOG_DIR="${LOG_DIR:-$HOME/.agent-harness/logs}"
-STATE_DIR="${STATE_DIR:-$HOME/.agent-harness/state}"
+LOG_DIR="${LOG_DIR:-$HOME/.hearth/logs}"
+STATE_DIR="${STATE_DIR:-$HOME/.hearth/state}"
 MODEL_CMD="${MODEL_CMD:-claude --dangerously-skip-permissions --effort medium}"
 MAX_TURNS=30
 RUN_TIMEOUT=300
