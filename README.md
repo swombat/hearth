@@ -163,6 +163,8 @@ self-repo/
 - Committing plaintext secrets before SOPS is configured.
 - Enabling heartbeat before there is a send chokepoint/conversation log, then duplicating messages.
 - Saying a component is healthy because a process exists, rather than because the full path works.
+- Running one messaging-bot process for everyone who talks to the self. It answers the second
+  person as the first (`docs/10`).
 
 ## Status
 

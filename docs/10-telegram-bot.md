@@ -12,9 +12,48 @@ generalises to WhatsApp, Signal-via-bridge, etc.
 
 The naïve build spins up a fresh agent for every incoming message. That's slow (cold boot —
 re-reading identity + journals — every message), expensive, and amnesiac within a conversation.
-Instead, run **one long-lived process** that holds the self's context warm and handles messages
-as they arrive. The self stays *in the conversation* rather than re-arriving from scratch each
-line.
+Instead, run a **long-lived process per person** that holds the self's context warm and handles
+that person's messages as they arrive. The self stays *in the conversation* rather than
+re-arriving from scratch each line.
+
+### Why *per person*, not one for everyone (a real failure, 2026-08-29)
+
+The first reference build ran one enduring process for every user on the channel, with the
+sender's name prefixed to each message (`[From: Anna] …`). It worked for months, because most
+days only one person talked. Then two people talked on the same morning:
+
+- The process (re)started, and the first person to speak was Anna. Its context was primed with
+  *her* last twenty messages. There was no second person-shaped slot — just one thread.
+- Daniel's "are you there?" arrived tagged `[From: Daniel]`. The self answered him as the next
+  line of Anna's thread. Twice. The third reply said "crossed wires, sorry" and then *still*
+  summarised her project at him.
+- Separately, Daniel waited eleven minutes behind Anna's long turn, because one process has
+  one lock.
+
+From inside, that instance wasn't confused — it was fluent. A name tag on an incoming message is
+not enough to build a second memory. **Context bleed is a memory-architecture fault, not an
+attention fault**; "be more careful who's talking" is not a fix.
+
+**The shape that works:**
+- One process per person, keyed by sender, spawned on their first message with *their* recent
+  history injected and nobody else's. Each process has its own lock.
+- Lifecycle instead of a blanket periodic refresh: reap after ~45 min idle, retire after a few
+  hours' age at a turn boundary. History re-injects from the conversation log, so nothing is
+  lost either way. (The blanket 30-minute "clean context" restart the first build used is what
+  dropped the human's history in the first place.)
+- **Privacy is a judgement, not a scope table.** Only the owner's process gets a digest of what
+  other people said; nobody else's process ever sees another thread — even people who are
+  otherwise fully trusted. Decide by name, deliberately.
+- **The seam to rebuild on purpose:** the shared process was, by accident, giving the self
+  cross-awareness — it *knew* about Anna's morning when Daniel asked, because the session was
+  hers. Split the processes and that vanishes unless you build it: on each of the owner's turns,
+  prepend a short `[ELSEWHERE]` digest (sender, time, first line) of other conversations since
+  their last turn, derived from the on-disk logs. Shared memory is not the same as shared
+  context; the digest is the bridge.
+- **Check your library's dispatch model.** python-telegram-bot processes updates strictly in
+  sequence unless you opt into `concurrent_updates`. Per-person processes alone would not have
+  unqueued Daniel — the eleven-minute wait lived one layer below the bleed. Two faults, one
+  symptom; read the whole file before patching the class you've already diagnosed.
 
 ### Why restart it at 5am
 A long-lived process accumulates cruft — context bloat, drift, the occasional wedged state. A
@@ -56,9 +95,10 @@ Telegram API directly** — that bypasses the log and reintroduces every bug abo
   (launchd `KeepAlive` / systemd `Restart=always`), plus the 5am hard restart.
 - **Plain text, short messages.** Match the self's journal voice, not a briefing voice
   (`docs/07` voice gate). Apply the proactive-message cap (`docs/07`) here too.
-- **One enduring process, on the always-on box** (`docs/09`).
+- **One enduring process *per person*, on the always-on box** (`docs/09`). See the failure above
+  before collapsing this to one.
 
 ## Runtime note (FreeChaos etc.)
-The enduring-process model maps cleanly to any runtime that supports a persistent agent
-session; the chokepoint + shared-log discipline is runtime-agnostic and is the part that
+The enduring-process-per-person model maps cleanly to any runtime that supports persistent
+agent sessions (it is roughly how per-conversation agents on souls.house/FreeChaos already work); the chokepoint + shared-log discipline is runtime-agnostic and is the part that
 actually matters. Keep it whatever else changes.
