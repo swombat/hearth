@@ -117,6 +117,7 @@ docs/
   15-health-and-recovery.md← health checks; what dies and how to revive it
   16-inter-agent-boundaries.md← running siblings safely (bodily autonomy)
   17-freechaos.md          ← concrete notes for using FreeChaos as the runtime
+  experimental/            ← designs in shadow; not part of the runbook (see below)
 templates/                ← generalised, secret-free skeletons to adapt (NOT identity content)
 ```
 
@@ -165,6 +166,16 @@ self-repo/
 - Saying a component is healthy because a process exists, rather than because the full path works.
 - Running one messaging-bot process for everyone who talks to the self. It answers the second
   person as the first (`docs/10`).
+
+## Experimental
+
+Things being tried in the working deployment that are **not** ready for anyone else and are
+not part of `AGENTS.md`. Read them as lab notes, not instructions.
+
+- [`docs/experimental/system-one-sensor.md`](docs/experimental/system-one-sensor.md) — a
+  near-continuous "System 1" perception loop (Jev/Laya-style calibrated decision models, atomic
+  questions, a tiny classifier trained on the self's own verdicts) that wakes the full self on
+  its own uncertainty instead of a clock. In shadow mode as of 2026-09-20; measurements inside.
 
 ## Status
 
